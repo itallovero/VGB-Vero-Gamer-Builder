@@ -4,7 +4,7 @@ Results are listed as **PASS**, **FAIL**, **NOT_RUN** — nothing here is simula
 Two sources: (A) the public-repository session (Linux container, Python 3.13, PowerShell 7.4.6) and
 (B) the local Windows build that produced the skill and the library (summarised from
 [`skills/vgb/references/validation-report.md`](../skills/vgb/references/validation-report.md)).
-CI re-runs (A) on Windows, macOS and Linux on every push: see the **CI** badge in the README.
+CI re-runs (A) on Windows and Linux on every push: see the **CI** badge in the README.
 
 ## A · Public distribution (this repository)
 
@@ -33,7 +33,8 @@ CI re-runs (A) on Windows, macOS and Linux on every push: see the **CI** badge i
 | `validate --full` (SHA-256 recomputed for 20,282 files) | PASS | 0 missing, 0 corrupted, 0 hash mismatches, 0 missing required dependencies |
 | Search / select / import on the real library | PASS | `search "cavaleiro" --rigged` → KayKit Knight (CC0, 5,800 tris, rigged); `select --need "carro de corrida" --engine threejs` → Kenney `race.glb`; `import` → model + texture + pack license + `VGB-CREDITS.md` in an empty project |
 | Incremental `update.sh` from GitHub | PASS | all 7 packs skipped (same SHA-256), library kept, previous core backed up (22 s) |
-| Windows PowerShell 5.1, macOS | NOT_RUN here | covered by CI jobs |
+| Windows PowerShell 5.1 + Windows tests | PASS (CI `windows-latest`) | installer smoke on PowerShell 7 and 5.1; full test suite |
+| macOS | NOT_RUN | CI macOS jobs never got a runner (queued, then cancelled); `install.sh` is POSIX bash + Python and passes on Linux |
 | `/vgb` discovery inside Claude Code | NOT_RUN here | PASS in the local build (B) |
 
 ### Bugs found and fixed while testing

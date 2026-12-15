@@ -33,13 +33,23 @@ jobs:
           python -m unittest discover -s tests
       - name: Build core package
         run: python tools/package_release.py --skill skills/vgb --core-only --out dist --version "${TAG#v}"
-      - name: Create or update the GitHub Release
+      - name: Create the GitHub Release, or check the one already published
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/vgb-core.zip --clobber
-            # keep a SHA256SUMS that already lists asset parts; otherwise publish the core checksum
-            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS.txt; then
-              gh release upload "$TAG" dist/SHA256SUMS.txt
+            # Never overwrite published packages: vgb-core.zip is reproducible, so it must match SHA256SUMS.txt.
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx vgb-core.zip; then
+              gh release download "$TAG" --pattern SHA256SUMS.txt --dir published
+              built=$(sha256sum dist/vgb-core.zip | cut -d' ' -f1)
+              if grep -q "^$built  vgb-core.zip$" published/SHA256SUMS.txt; then
+                echo "vgb-core.zip in $TAG matches this checkout ($built)."
+              else
+                echo "::error::vgb-core.zip built from $TAG ($built) differs from the published SHA256SUMS.txt"; exit 1
+              fi
+            else
+              gh release upload "$TAG" dist/vgb-core.zip
+              if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS.txt; then
+                gh release upload "$TAG" dist/SHA256SUMS.txt
+              fi
             fi
           else
             gh release create "$TAG" dist/vgb-core.zip dist/SHA256SUMS.txt --title "VGB $TAG" --generate-notes --verify-tag

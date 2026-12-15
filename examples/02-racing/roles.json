@@ -1,0 +1,19 @@
+[
+  {
+    "role": "player_car",
+    "query": "race car",
+    "max_tris": 8000
+  },
+  {
+    "role": "kart",
+    "query": "go kart"
+  },
+  {
+    "role": "track",
+    "query": "race track"
+  },
+  {
+    "role": "track_props",
+    "query": "barrier cone"
+  }
+]

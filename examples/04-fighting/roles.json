@@ -1,0 +1,20 @@
+[
+  {
+    "role": "fighter_a",
+    "query": "barbarian",
+    "rigged": true
+  },
+  {
+    "role": "fighter_b",
+    "query": "rogue",
+    "rigged": true
+  },
+  {
+    "role": "moves",
+    "query": "combat melee"
+  },
+  {
+    "role": "arena",
+    "query": "floor tile"
+  }
+]

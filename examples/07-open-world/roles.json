@@ -1,0 +1,20 @@
+[
+  {
+    "role": "city",
+    "query": "downtown building"
+  },
+  {
+    "role": "streets",
+    "query": "road straight",
+    "category": "urbano"
+  },
+  {
+    "role": "cars",
+    "query": "car taxi"
+  },
+  {
+    "role": "npc",
+    "query": "adventurer rogue mage",
+    "rigged": true
+  }
+]

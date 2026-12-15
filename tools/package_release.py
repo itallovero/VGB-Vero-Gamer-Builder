@@ -5,6 +5,7 @@ Gera, a partir de uma instalação da skill com a biblioteca indexada (padrão: 
 
   vgb-core.zip                 a skill sem a biblioteca (verificada pelo MANIFEST.sha256.json)
   vgb-assets-part-NNN.zip      biblioteca 3D em partes de até --part-size (padrão 1 GiB), SÓ arquivos redistribuíveis
+  vgb-catalog-public.zip       catálogo indexado (asset-index.sqlite/.json) só com as linhas redistribuíveis
   vgb-excluded-by-license.json lista do que ficou de fora e por quê (licença restrita ou desconhecida)
   manifest.json                versão, partes, tamanhos, SHA-256 e quantidade de arquivos
   SHA256SUMS.txt               formato sha256sum (o instalador verifica cada download contra ele)
@@ -24,13 +25,16 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path
 
 GITHUB_LIMIT = 2 * 1024 ** 3
+FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 STORED = {".png", ".jpg", ".jpeg", ".webp", ".ktx2", ".basis", ".zip", ".gz", ".mp3", ".ogg", ".m4a", ".mp4", ".webm"}
 
 
@@ -63,10 +67,15 @@ def build_core(skill: Path, out: Path) -> dict:
     vgb.verify(skill)
     files = vgb.file_set(skill)
     dest = out / "vgb-core.zip"
+    # Reproducible: fixed timestamp and permissions, so the same checkout always yields the same SHA-256
+    # (the Release workflow relies on this to check, never overwrite, a published vgb-core.zip).
+    entries = sorted(files.items()) + [(vgb.MANIFEST, skill / vgb.MANIFEST)]
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for rel, src in sorted(files.items()):
-            z.write(src, f"vgb/{rel}")
-        z.write(skill / vgb.MANIFEST, f"vgb/{vgb.MANIFEST}")
+        for rel, src in entries:
+            info = zipfile.ZipInfo(f"vgb/{rel}", date_time=FIXED_ZIP_TIME)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, Path(src).read_bytes(), compresslevel=9)
     return dict(name=dest.name, size=dest.stat().st_size, sha256=sha256_file(dest), files=len(files) + 1)
 
 
@@ -94,6 +103,44 @@ def select_library(skill: Path, include_all: bool):
                                      reason="licença sem autorização comprovada de redistribuição"))
     include.sort()
     return include, excluded
+
+
+def build_catalog_public(skill: Path, out: Path, files) -> dict:
+    """Public catalog: a copy of the index with only the rows of the files that were packed.
+
+    Lets a user browse/search the library before downloading it; library-sync ignores it (name has "catalog")
+    and the installed skill reindexes its own library after a sync."""
+    keep = {rel for rel, _p, _s in files}
+    src_db = skill / "catalog" / "asset-index.sqlite"
+    with tempfile.TemporaryDirectory(prefix="vgb-catalog-") as tmp:
+        db = Path(tmp) / "asset-index.sqlite"
+        shutil.copyfile(src_db, db)
+        con = sqlite3.connect(db)
+        drop = [(r[0],) for r in con.execute("SELECT rel_path FROM assets") if r[0] not in keep]
+        con.executemany("DELETE FROM assets WHERE rel_path=?", drop)
+        con.execute("UPDATE assets SET dup_of=NULL WHERE dup_of IS NOT NULL AND dup_of NOT IN (SELECT rel_path FROM assets)")
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "assets_fts" in tables:
+            con.execute("DELETE FROM assets_fts WHERE id NOT IN (SELECT id FROM assets)")
+        count = con.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
+        con.commit()
+        con.execute("VACUUM")
+        con.close()
+        index_json = skill / "catalog" / "asset-index.json"
+        js = None
+        if index_json.exists():
+            data = json.loads(index_json.read_text(encoding="utf-8"))
+            data["assets"] = [a for a in data.get("assets", []) if a.get("rel_path") in keep]
+            data["count"] = len(data["assets"])
+            data["edition"] = "public"
+            js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        dest = out / "vgb-catalog-public.zip"
+        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.write(db, "vgb/catalog/asset-index.sqlite")
+            if js is not None:
+                z.writestr("vgb/catalog/asset-index.json", js)
+    return dict(name=dest.name, size=dest.stat().st_size, sha256=sha256_file(dest), assets=count,
+                dropped=len(drop))
 
 
 def build_parts(files, out: Path, part_size: int, prefix: str) -> list[dict]:
@@ -157,13 +204,14 @@ def main(argv=None) -> int:
     prefix = f"vgb-local-full-backup-{version}" if args.all else "vgb-assets"
     core = None if args.no_core else build_core(skill, out)
     parts = build_parts(files, out, args.part_size, prefix)
+    catalog = None if args.all else build_catalog_public(skill, out, files)
     (out / "vgb-excluded-by-license.json").write_text(json.dumps(dict(count=len(excluded), files=excluded), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     manifest = dict(name="vgb", display_name="VGB — Vero Gamer Builder", version=version,
                     created=time.strftime("%Y-%m-%dT%H:%M:%S"), edition="local-full-backup" if args.all else "public",
-                    library_root="assets/biblioteca-3d", core=core, parts=parts,
+                    library_root="assets/biblioteca-3d", core=core, parts=parts, catalog=catalog,
                     library_files=len(files), library_bytes=sum(s for _r, _p, s in files), excluded_files=len(excluded))
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    entries = ([core] if core else []) + parts
+    entries = ([core] if core else []) + parts + ([catalog] if catalog else [])
     sums = [f"{e['sha256']}  {e['name']}" for e in entries]
     sums += [f"{sha256_file(out / n)}  {n}" for n in ("manifest.json", "vgb-excluded-by-license.json")]
     (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")

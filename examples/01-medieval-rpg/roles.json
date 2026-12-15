@@ -1,0 +1,22 @@
+[
+  {
+    "role": "hero",
+    "query": "knight",
+    "rigged": true
+  },
+  {
+    "role": "enemy",
+    "query": "skeleton warrior",
+    "rigged": true
+  },
+  {
+    "role": "village",
+    "query": "medieval house",
+    "category": "construcoes"
+  },
+  {
+    "role": "props",
+    "query": "barrel chest",
+    "max_tris": 3000
+  }
+]

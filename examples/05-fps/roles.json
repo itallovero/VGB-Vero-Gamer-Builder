@@ -1,0 +1,19 @@
+[
+  {
+    "role": "weapons",
+    "query": "crossbow"
+  },
+  {
+    "role": "melee",
+    "query": "sword"
+  },
+  {
+    "role": "level",
+    "query": "dungeon wall"
+  },
+  {
+    "role": "enemies",
+    "query": "skeleton",
+    "rigged": true
+  }
+]

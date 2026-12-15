@@ -21,21 +21,21 @@ a uma Release: o `library-sync.py` (e os instaladores) encontram, baixam, verifi
 No PC onde a VGB completa está instalada, numa pasta com este repositório clonado ou baixado:
 
 ```powershell
-py -3 tools\package_release.py --skill "$env:USERPROFILE\.claude\skills\vgb" --out D:\vgb-release --version 1.0.0
+py -3 tools\package_release.py --skill "$env:USERPROFILE\.claude\skills\vgb" --out "$HOME\vgb-release" --version 1.0.0
 ```
 
-Ele gera em `D:\vgb-release`:
+Ele gera em `$HOME\vgb-release`:
 
 - `vgb-assets-part-001.zip`, `-002.zip`, … (≤ 1 GiB, **só arquivos redistribuíveis**, com as dependências)
-- `vgb-core.zip`, `manifest.json`, `SHA256SUMS.txt` e `vgb-excluded-by-license.json` (o que ficou de fora e por quê)
+- `vgb-core.zip`, `vgb-catalog-public.zip` (catálogo só com os arquivos publicados), `manifest.json`, `SHA256SUMS.txt` e `vgb-excluded-by-license.json` (o que ficou de fora e por quê)
 
 Depois:
 
 1. Abra https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases e clique em **v1.0.0 → Edit** (ou **Draft a new release**).
-2. Arraste **todos** os arquivos de `D:\vgb-release` para "Attach binaries". Se perguntar, substitua `vgb-core.zip` e `SHA256SUMS.txt`.
+2. Arraste **todos** os arquivos de `$HOME\vgb-release` para "Attach binaries". Se perguntar, substitua `vgb-core.zip` e `SHA256SUMS.txt`.
 3. Clique em **Update release** / **Publish release** (sem marcar "pre-release").
 
-Com o GitHub CLI: `gh release upload v1.0.0 D:\vgb-release\* --clobber`.
+Com o GitHub CLI: `gh release upload v1.0.0 $HOME\vgb-release\* --clobber`.
 
 ## Caminho manual (sem o empacotador)
 
@@ -60,4 +60,5 @@ python ~/.claude/skills/vgb/scripts/asset-engine.py search "knight" --text --lim
 
 1. Atualize `skills/vgb/references/changelog.md` e `CHANGELOG.md`; rode `python skills/vgb/scripts/vgb.py write-manifest`.
 2. `git tag vX.Y.Z && git push origin vX.Y.Z`: o workflow **Release** roda os testes, gera `vgb-core.zip` + `SHA256SUMS.txt` e cria a Release.
+   Se a Release já existir com um `vgb-core.zip`, o workflow **não sobrescreve**: só confere se o zip gerado da tag tem o mesmo SHA-256 do `SHA256SUMS.txt` publicado (o núcleo é reproduzível).
 3. Anexe os pacotes de assets (só os que mudaram precisam ser novos; o `update` baixa apenas partes com SHA-256 diferente).

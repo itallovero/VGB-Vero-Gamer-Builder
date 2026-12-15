@@ -118,7 +118,7 @@ Você também pode só descrever o jogo: a skill é ativada pelo contexto.
 | Só no projeto atual (`.claude/skills/vgb`) | `$env:VGB_SCOPE='project'; irm …/install.ps1 \| iex` | `curl -fsSL …/install.sh \| bash -s -- --scope project` |
 | Release específica | `$env:VGB_TAG='v1.0.0'; irm …/install.ps1 \| iex` | `… \| bash -s -- --tag v1.0.0` |
 | Skill sem a biblioteca 3D | `$env:VGB_CORE_ONLY='1'; irm …/install.ps1 \| iex` | `… \| bash -s -- --core-only` |
-| Offline (pasta com os arquivos da Release) | `.\installers\install.ps1 -Offline D:\vgb-release` | `./installers/install.sh --offline ~/vgb-release` |
+| Offline (pasta com os arquivos da Release) | `.\installers\install.ps1 -Offline $HOME\vgb-release` | `./installers/install.sh --offline ~/vgb-release` |
 | A partir de um clone | `.\installers\install.ps1` | `./installers/install.sh` |
 
 </details>
@@ -219,14 +219,24 @@ O motor extrai informações dos próprios arquivos: glTF/GLB (incluindo autor e
 
 ### A biblioteca
 
-| | Relatório do build v1.0.0 (local) |
+| | Release v1.0.0 (edição pública) |
 |---|---|
-| Arquivos verificados (SHA-256) | 20.207 · 0 corrompidos · 0 dependências obrigatórias ausentes |
-| Edição pública (redistribuível) | cerca de 20.135 arquivos · cerca de 3,0 GiB · **CC0-1.0** e **CC-BY-3.0** |
-| Fora da edição pública | 69 arquivos sob a licença restritiva Quaternius QAL 1.0 |
+| Arquivos publicados | **20.213** · 2,99 GiB descompactados · 3 partes, 2,28 GiB para baixar |
+| Licenças | **CC0-1.0**: 20.202 arquivos · **CC-BY-3.0**: 11 arquivos (créditos em [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)) |
+| Fora da edição pública | 69 arquivos (143 MiB) sob a licença restritiva Quaternius QAL 1.0, listados em `vgb-excluded-by-license.json` |
 | Fontes | KayKit, Kenney, Quaternius (pacotes CC0), Poly Pizza, Mint, OpenSource3DAssets, Grab3D |
 
-A biblioteca é publicada como arquivos `vgb-assets-part-NNN.zip` (até 1 GiB cada) em [Releases](https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases) e instalada pelo `library-sync.py`. Veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+#### Arquivos da Release
+
+| Arquivo | O que é |
+|---|---|
+| `vgb-core.zip` | A skill sem a biblioteca (~190 KB), verificada pelo `MANIFEST.sha256.json`; reproduzível byte a byte a partir da tag |
+| `vgb-assets-part-001…003.zip` | A biblioteca 3D, até 1 GiB cada, **somente arquivos redistribuíveis** |
+| `vgb-catalog-public.zip` | O catálogo indexado (SQLite FTS5 + JSON) exatamente desses arquivos: consulte antes de baixar |
+| `manifest.json` · `SHA256SUMS.txt` | Versões, tamanhos, quantidade de arquivos e SHA-256 de cada pacote (o instalador confere cada download) |
+| `vgb-excluded-by-license.json` | O que ficou de fora e por quê |
+
+Os instaladores e o `library-sync.py` baixam, verificam e instalam tudo isso automaticamente.
 
 ---
 
@@ -253,7 +263,7 @@ skills/vgb/            a skill (SKILL.md, scripts, referências, regras do catá
 installers/            instalar / atualizar / desinstalar no Windows (.ps1) e no macOS/Linux (.sh)
 tools/                 package_release.py — gera o zip do núcleo, partes de assets ≤1 GiB, manifesto e SHA256SUMS
 tests/                 testes de ponta a ponta: empacotamento, instalação offline, atualização, adulteração, zip-slip, restauração
-examples/              exemplos de prompts e o que a VGB faz com eles
+examples/              8 jogos de exemplo (prompt, plano de assets roles.json, escolhas verificadas)
 docs/                  guia de Release e relatório de testes
 branding/              logo e banner (SVG)
 ```

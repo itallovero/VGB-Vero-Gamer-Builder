@@ -1,0 +1,18 @@
+[
+  {
+    "role": "platforms",
+    "query": "platform"
+  },
+  {
+    "role": "collectibles",
+    "query": "coin star"
+  },
+  {
+    "role": "hazards",
+    "query": "spikes"
+  },
+  {
+    "role": "decor",
+    "query": "flag"
+  }
+]

@@ -102,6 +102,21 @@ class DistributionTests(unittest.TestCase):
         sums = (self.dist / "SHA256SUMS.txt").read_text()
         for p in manifest["parts"]:
             self.assertIn(f"{p['sha256']}  {p['name']}", sums)
+        # public catalog: only packed (redistributable) rows, FTS consistent
+        self.assertIn(f"{manifest['catalog']['sha256']}  vgb-catalog-public.zip", sums)
+        cat_dir = self.tmp / "catalog-public"
+        with zipfile.ZipFile(self.dist / "vgb-catalog-public.zip") as z:
+            self.assertEqual(sorted(z.namelist()), ["vgb/catalog/asset-index.json", "vgb/catalog/asset-index.sqlite"])
+            z.extractall(cat_dir)
+        import sqlite3
+        con = sqlite3.connect(cat_dir / "vgb" / "catalog" / "asset-index.sqlite")
+        rels = {r[0] for r in con.execute("SELECT rel_path FROM assets")}
+        self.assertEqual(len(rels), 4)
+        self.assertFalse(any("quaternius" in r or "unknown-source" in r for r in rels))
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM assets_fts").fetchone()[0], 4)
+        con.close()
+        js = json.loads((cat_dir / "vgb" / "catalog" / "asset-index.json").read_text(encoding="utf-8"))
+        self.assertEqual(js["count"], 4)
 
     def test_2_offline_install_update_and_use(self):
         out = self.install("--offline", self.dist)
@@ -167,6 +182,13 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(status["core_integrity"], "PASS")
         self.install("--purge", command="uninstall")
         self.assertFalse(self.dest.exists())
+
+    def test_8_core_zip_is_reproducible(self):
+        a, b = self.tmp / "repro-a", self.tmp / "repro-b"
+        run(PACKAGER, "--skill", SKILL, "--core-only", "--out", a, env=self.env)
+        os.utime(SKILL / "SKILL.md")  # a new mtime must not change the bytes
+        run(PACKAGER, "--skill", SKILL, "--core-only", "--out", b, env=self.env)
+        self.assertEqual((a / "vgb-core.zip").read_bytes(), (b / "vgb-core.zip").read_bytes())
 
     def test_6_core_only_from_checkout(self):
         proj = self.tmp / "core-only"

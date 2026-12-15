@@ -11,9 +11,8 @@ and summarised in [`skills/vgb/licenses/RELATORIO-LICENCAS.md`](skills/vgb/licen
 
 | License | Redistribution | Files (v1.0.0 build) | Evidence types |
 |---|---|---:|---|
-| [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ✅ yes, no attribution required | 20,124 | license file in the pack, official model page, Git blob identity in a CC0 repository |
+| [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ✅ yes, no attribution required | 20,202 | license file in the pack, official model page, Git blob identity in a CC0 repository |
 | [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/) | ✅ yes, **attribution required** | 11 | official model page |
-| VGB collection metadata | ✅ yes | 3 | collection index |
 
 ### CC0-1.0 packs
 

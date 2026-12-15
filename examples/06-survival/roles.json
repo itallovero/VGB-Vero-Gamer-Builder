@@ -1,0 +1,18 @@
+[
+  {
+    "role": "trees",
+    "query": "tree"
+  },
+  {
+    "role": "rocks",
+    "query": "rock"
+  },
+  {
+    "role": "tools",
+    "query": "axe"
+  },
+  {
+    "role": "camp",
+    "query": "campfire tent"
+  }
+]

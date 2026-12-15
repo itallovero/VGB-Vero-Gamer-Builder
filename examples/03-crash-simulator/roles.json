@@ -1,0 +1,19 @@
+[
+  {
+    "role": "vehicle",
+    "query": "sedan car",
+    "format": "glb"
+  },
+  {
+    "role": "truck",
+    "query": "truck"
+  },
+  {
+    "role": "obstacles",
+    "query": "barrier"
+  },
+  {
+    "role": "street",
+    "query": "road"
+  }
+]

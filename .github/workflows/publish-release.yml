@@ -1,0 +1,84 @@
+name: Publish Release (core + public library)
+
+# Manual only (Actions → "Publish Release" → Run workflow). Builds the public edition of the library from the
+# per-source zips of an existing Release (default: Vero-Assets-3D), keeps ONLY redistributable files
+# (license-evidence.json; Quaternius QAL 1.0 packs stay out), audits the result and creates the Release.
+# It never overwrites: it stops if the Release already exists.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create"
+        required: true
+        default: "v1.0.0"
+      source_tag:
+        description: "Existing Release with the per-source asset zips"
+        required: true
+        default: "Vero-Assets-3D"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ github.event.inputs.tag }}
+      SOURCE_TAG: ${{ github.event.inputs.source_tag }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refuse to overwrite an existing Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; delete it first or choose another tag."; exit 1
+          fi
+          test -f "docs/$TAG.md" || { echo "::error::docs/$TAG.md (release notes) not found"; exit 1; }
+
+      - name: Verify and test
+        run: |
+          python tools/check_repo.py
+          python skills/vgb/scripts/vgb.py verify
+          (cd skills/vgb && python scripts/selftest.py && python scripts/game-selftest.py)
+          python -m unittest discover -s tests
+
+      - name: Build core from the clean checkout (reference)
+        run: python tools/package_release.py --skill skills/vgb --core-only --out core-clean --version "${TAG#v}"
+
+      - name: Download source zips and check GitHub's SHA-256 digests
+        run: |
+          gh release download "$SOURCE_TAG" --pattern '*.zip' --dir src-zips
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$SOURCE_TAG" \
+            --jq '.assets[] | select(.name | endswith(".zip")) | (.digest | sub("^sha256:"; "")) + "  " + .name' > src-zips/digests.txt
+          cat src-zips/digests.txt
+          (cd src-zips && sha256sum -c digests.txt)
+
+      - name: Rebuild the library and index it
+        run: |
+          python skills/vgb/scripts/library-sync.py sync --offline src-zips > sync.json
+          python -c "import json; d=json.load(open('sync.json')); print(d['status'], d['library_files'], 'files'); assert d['status'] == 'SYNCED'"
+          rm -rf src-zips
+
+      - name: Package (only redistributable files) and audit
+        run: |
+          python tools/package_release.py --skill skills/vgb --out dist --version "${TAG#v}"
+          python tools/audit_release.py dist
+          cmp core-clean/vgb-core.zip dist/vgb-core.zip
+          ls -l dist && cat dist/SHA256SUMS.txt
+
+      - name: Create the GitHub Release
+        run: |
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "VGB — Vero Gamer Builder $TAG" \
+            --notes-file "docs/$TAG.md" --latest
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name)  \(.size)")'

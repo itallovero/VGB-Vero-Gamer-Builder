@@ -190,6 +190,21 @@ class DistributionTests(unittest.TestCase):
         run(PACKAGER, "--skill", SKILL, "--core-only", "--out", b, env=self.env)
         self.assertEqual((a / "vgb-core.zip").read_bytes(), (b / "vgb-core.zip").read_bytes())
 
+    def test_9_audit_release(self):
+        audit = REPO / "tools" / "audit_release.py"
+        self.assertIn('"PASS"', run(audit, self.dist, env=self.env).stdout)
+        bad = self.tmp / "dist-audit"
+        shutil.copytree(self.dist, bad)
+        part = sorted(bad.glob("vgb-assets-part-*.zip"))[0]
+        with zipfile.ZipFile(part, "a") as z:
+            z.writestr(f"vgb/assets/biblioteca-3d/{QAL_PACK}/monster.obj", "v 0 0 0\n")
+            z.writestr("vgb/assets/biblioteca-3d/outros/x/run.exe", b"MZ")
+        out = run(audit, bad, env=self.env, check=False)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("licença sem redistribuição", out.stdout)
+        self.assertIn("executável", out.stdout)
+        self.assertIn("SHA-256 diferente", out.stdout)
+
     def test_6_core_only_from_checkout(self):
         proj = self.tmp / "core-only"
         proj.mkdir()

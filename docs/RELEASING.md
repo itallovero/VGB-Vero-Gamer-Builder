@@ -16,7 +16,19 @@ a uma Release: o `library-sync.py` (e os instaladores) encontram, baixam, verifi
 | **Fora**: `criaturas/quaternius/bestiary-dungeon-monsters-kit/` e `personagens/quaternius/characters-fantasy-races/` | licença Quaternius QAL 1.0 não permite redistribuir os arquivos brutos |
 | Release **publicada** (não rascunho, não pré-release) | `releases/latest` ignora rascunhos e pré-releases |
 
-## Caminho recomendado: empacotador (Windows)
+## Caminho recomendado: GitHub Actions (sem baixar nada no PC)
+
+1. Deixe os zips por fonte numa Release publicada (hoje: `Vero-Assets-3D`) e as notas em `docs/vX.Y.Z.md`.
+2. Abra **Actions → Publish Release (core + public library) → Run workflow**, informe `tag` (ex.: `v1.0.0`) e `source_tag`
+   (ex.: `Vero-Assets-3D`) e clique em **Run workflow**.
+3. O workflow roda os testes, baixa os zips da Release de origem, confere o SHA-256 de cada um com o digest do GitHub,
+   reconstrói e indexa a biblioteca, gera os pacotes **só com arquivos redistribuíveis**, roda `tools/audit_release.py`,
+   confere que o `vgb-core.zip` é idêntico ao do checkout limpo e cria a Release com todos os arquivos. Ele nunca sobrescreve
+   uma Release que já existe.
+
+Os pacotes são reproduzíveis: a mesma biblioteca gera os mesmos bytes, em qualquer máquina.
+
+## Alternativa: empacotador local (Windows)
 
 No PC onde a VGB completa está instalada, numa pasta com este repositório clonado ou baixado:
 

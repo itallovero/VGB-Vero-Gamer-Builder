@@ -159,9 +159,12 @@ def build_parts(files, out: Path, part_size: int, prefix: str) -> list[dict]:
     for i, group in enumerate(groups, 1):
         dest = out / f"{prefix}-part-{i:03d}.zip"
         with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as z:
-            for rel, src, _size in group:
-                ctype = zipfile.ZIP_STORED if src.suffix.lower() in STORED else zipfile.ZIP_DEFLATED
-                z.write(src, f"vgb/assets/biblioteca-3d/{rel}", compress_type=ctype)
+            for rel, src, _size in group:  # fixed timestamps: same library -> same bytes
+                info = zipfile.ZipInfo(f"vgb/assets/biblioteca-3d/{rel}", date_time=FIXED_ZIP_TIME)
+                info.compress_type = zipfile.ZIP_STORED if src.suffix.lower() in STORED else zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                with src.open("rb") as fsrc, z.open(info, "w", force_zip64=True) as fdst:
+                    shutil.copyfileobj(fsrc, fdst, 1 << 20)
         size = dest.stat().st_size
         if size >= GITHUB_LIMIT:
             raise SystemExit(f"{dest.name} passou de 2 GiB; use --part-size menor.")

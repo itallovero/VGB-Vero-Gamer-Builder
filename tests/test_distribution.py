@@ -176,6 +176,22 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('"PASS"', run(d / "scripts" / "vgb.py", "verify", env=self.env).stdout)
         self.assertFalse((d / "assets" / "biblioteca-3d").exists())
 
+    def test_7_source_organised_zip_is_remapped(self):
+        """Zips published per source (as in the original collection) land in the library layout."""
+        z = self.tmp / "KayKit.zip"
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("KayKit/block-bits/KayKit_BlockBits_1.0_FREE/License.txt", "CC0 1.0")
+            zf.writestr("KayKit/block-bits/KayKit_BlockBits_1.0_FREE/Assets/gltf/block.gltf", "{}")
+            zf.writestr("Unknown/thing/model.obj", "v 0 0 0\n")
+        root = self.tmp / "remap-skill"
+        shutil.copytree(SKILL / "catalog", root / "catalog")
+        sync = load_sync(root)
+        rep = sync.extract_pack(z, root / "assets" / "biblioteca-3d")
+        lib = root / "assets" / "biblioteca-3d"
+        self.assertEqual(rep["remapped"], 2)
+        self.assertTrue((lib / "terrenos/kaykit/block-bits/KayKit_BlockBits_1.0_FREE/Assets/gltf/block.gltf").is_file())
+        self.assertTrue((lib / "Unknown/thing/model.obj").is_file())  # unmapped files keep their path
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

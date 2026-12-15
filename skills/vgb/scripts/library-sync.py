@@ -6,12 +6,13 @@ Uso (a partir de qualquer pasta):
   python library-sync.py sync [--repo dono/repo] [--tag vX.Y.Z] [--offline PASTA] [--no-reindex] [--force]
 
 O que faz:
-  1. Lê a Release (latest ou --tag) pela API pública do GitHub, ou uma pasta offline.
+  1. Lê a Release mais recente que contém pacotes de assets (ou --tag) pela API pública do GitHub, ou uma pasta offline.
   2. Escolhe os pacotes de assets (*.zip, exceto vgb-core*.zip e backups locais).
   3. Baixa com retomada (HTTP Range) para um cache, verifica SHA-256 contra SHA256SUMS.txt,
      manifest.json ou o digest que o GitHub publica para cada arquivo da Release.
-  4. Extrai com proteção contra zip-slip/links para <skill>/assets/biblioteca-3d/
-     (aceita zips com raiz vgb/assets/biblioteca-3d/, assets/biblioteca-3d/, biblioteca-3d/ ou a própria raiz).
+  4. Extrai com proteção contra zip-slip/links para <skill>/assets/biblioteca-3d/. Aceita zips com raiz
+     vgb/assets/biblioteca-3d/, assets/biblioteca-3d/, biblioteca-3d/, organizados por fonte como na coleção
+     original (KayKit/block-bits/... → terrenos/kaykit/block-bits/..., via catalog/rules/packs.json) ou a própria raiz.
   5. Pula pacotes já instalados com o mesmo hash (atualização incremental) e reindexa o catálogo.
 
 Nunca executa nada que venha dos pacotes; executáveis e scripts são ignorados e listados no relatório.
@@ -161,10 +162,28 @@ def parse_sums(text: str) -> dict:
     return sums
 
 
+def list_releases(repo: str) -> list[dict]:
+    url = f"https://api.github.com/repos/{repo}/releases?per_page=30"
+    try:
+        with http_get(url, "application/vnd.github+json") as r:
+            return [x for x in json.load(r) if not x.get("draft") and not x.get("prerelease")]
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            raise SystemExit("GitHub recusou a consulta (limite de requisições da API). Tente de novo em alguns minutos.")
+        if e.code == 404:
+            return []
+        raise
+
+
 def resolve_online(repo: str, tag: str | None) -> tuple[str, list[dict]]:
-    rel = get_release(repo, tag)
+    """--tag: that Release. Otherwise the newest published Release that contains asset packs
+    (a later core-only Release such as v1.0.1 must not hide the library)."""
+    if tag:
+        rel = get_release(repo, tag)
+    else:
+        rel = next((r for r in list_releases(repo) if any(is_asset_pack(a["name"]) for a in r.get("assets", []))), None)
     if rel is None:
-        raise LookupError(f"Nenhuma Release {'com a tag ' + tag if tag else 'publicada'} em github.com/{repo}.")
+        raise LookupError(f"Nenhuma Release {'com a tag ' + tag if tag else 'com pacotes de assets publicada'} em github.com/{repo}.")
     assets = {a["name"]: a for a in rel.get("assets", [])}
     sums = {}
     if "SHA256SUMS.txt" in assets:
@@ -199,6 +218,18 @@ def safe_rel(name: str) -> PurePosixPath | None:
     return p
 
 
+def original_prefixes() -> list[tuple[str, str]]:
+    """(original collection prefix, library prefix) pairs from catalog/rules/packs.json, longest first.
+    Lets the library be published as zips organised by source (e.g. KayKit/block-bits/...)."""
+    try:
+        packs = json.loads((ROOT / "catalog" / "rules" / "packs.json").read_text(encoding="utf-8"))["packs"]
+    except (OSError, ValueError, KeyError):
+        return []
+    pairs = [(v["original_prefix"].rstrip("/") + "/", k if k.endswith("/") else k + "/")
+             for k, v in packs.items() if v.get("original_prefix")]
+    return sorted(pairs, key=lambda x: -len(x[0]))
+
+
 def extract_pack(zip_path: Path, library: Path) -> dict:
     report = dict(extracted=0, skipped_identical=0, blocked=[], unsafe=[], outside_library=0)
     library.mkdir(parents=True, exist_ok=True)
@@ -207,6 +238,7 @@ def extract_pack(zip_path: Path, library: Path) -> dict:
         infos = [i for i in z.infolist() if not i.is_dir()]
         names = [i.filename.replace("\\", "/") for i in infos]
         marker = next((m for m in MARKERS if any(m in n for n in names)), None)
+        prefixes = [] if marker else original_prefixes()
         for info, name in zip(infos, names):
             mode = info.external_attr >> 16
             if stat.S_ISLNK(mode):
@@ -218,6 +250,11 @@ def extract_pack(zip_path: Path, library: Path) -> dict:
                     report["outside_library"] += 1
                     continue
                 name = name[i + len(marker):]
+            elif prefixes:
+                mapped = next((lib + name[len(orig):] for orig, lib in prefixes if name.startswith(orig)), None)
+                if mapped:
+                    report["remapped"] = report.get("remapped", 0) + 1
+                    name = mapped
             rel = safe_rel(name)
             if rel is None:
                 report["unsafe"].append(info.filename)

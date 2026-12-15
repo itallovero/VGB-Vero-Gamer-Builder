@@ -1,0 +1,41 @@
+name: 🐞 Bug report
+description: Something in VGB doesn't work as documented · Algo não funciona como documentado
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! **Never paste tokens, passwords or private paths.** · Não cole tokens, senhas ou caminhos privados."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area · Área
+      options: [Installer, Library sync / Releases, Asset Engine (search/select/import), Skill behaviour (SKILL.md), Engine import, Docs]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · O que aconteceu?
+      description: Include the exact command and its output (JSON/log). · Inclua o comando exato e a saída.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour · Comportamento esperado
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce · Passos para reproduzir
+      placeholder: "1. ...\n2. ..."
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Environment · Ambiente
+      placeholder: "Windows 11 / macOS 15 / Ubuntu 24.04 · Python 3.12 · Claude Code x.y · VGB v1.0.0 · engine + version"
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `install … -Command status` / `VGB_COMMAND=status install.sh`
+      render: json

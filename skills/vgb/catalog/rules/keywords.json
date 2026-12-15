@@ -1,0 +1,633 @@
+{
+ "schema": "vgb-keywords/1",
+ "note": "Regras heurísticas por nome de arquivo. Quando aplicadas, category_source registra 'heuristica:nome-arquivo:<termo>'. Não substituem inspeção visual.",
+ "category_terms": {
+  "armas": [
+   "sword",
+   "axe",
+   "bow",
+   "dagger",
+   "shield",
+   "staff",
+   "wand",
+   "spear",
+   "hammer",
+   "crossbow",
+   "gun",
+   "rifle",
+   "pistol",
+   "blade",
+   "mace",
+   "halberd",
+   "katana",
+   "arrow",
+   "quiver",
+   "espada",
+   "machado",
+   "arco",
+   "escudo",
+   "lanca",
+   "cajado"
+  ],
+  "vegetacao": [
+   "tree",
+   "palm",
+   "bush",
+   "plant",
+   "flower",
+   "grass",
+   "mushroom",
+   "cactus",
+   "pine",
+   "fern",
+   "leaf",
+   "leaves",
+   "hedge",
+   "shrub",
+   "arvore",
+   "planta",
+   "flor",
+   "arbusto"
+  ],
+  "natureza": [
+   "rock",
+   "stone",
+   "cliff",
+   "mountain",
+   "boulder",
+   "pebble",
+   "crystal",
+   "log",
+   "stump",
+   "pedra",
+   "rocha"
+  ],
+  "veiculos/terrestres": [
+   "car",
+   "truck",
+   "kart",
+   "vehicle",
+   "bus",
+   "van",
+   "tractor",
+   "taxi",
+   "police",
+   "ambulance",
+   "sedan",
+   "suv",
+   "race",
+   "racer",
+   "firetruck",
+   "bicycle",
+   "motorcycle",
+   "wheel",
+   "carro",
+   "caminhao",
+   "onibus"
+  ],
+  "veiculos/aquaticos": [
+   "boat",
+   "ship",
+   "canoe",
+   "kayak",
+   "yacht",
+   "submarine",
+   "carrier",
+   "sailboat",
+   "raft",
+   "ferry",
+   "barco",
+   "navio",
+   "canoa"
+  ],
+  "veiculos/aereos": [
+   "plane",
+   "airplane",
+   "helicopter",
+   "jet",
+   "drone",
+   "airship",
+   "aviao",
+   "helicoptero"
+  ],
+  "mobiliario": [
+   "chair",
+   "table",
+   "bed",
+   "sofa",
+   "couch",
+   "shelf",
+   "shelves",
+   "cabinet",
+   "desk",
+   "bench",
+   "stool",
+   "wardrobe",
+   "dresser",
+   "bookcase",
+   "armchair",
+   "cadeira",
+   "mesa",
+   "cama",
+   "estante"
+  ],
+  "arquitetura": [
+   "wall",
+   "floor",
+   "door",
+   "window",
+   "stairs",
+   "stair",
+   "roof",
+   "column",
+   "pillar",
+   "arch",
+   "doorway",
+   "corridor",
+   "tile",
+   "parede",
+   "piso",
+   "porta",
+   "janela",
+   "escada",
+   "telhado"
+  ],
+  "construcoes": [
+   "house",
+   "building",
+   "tower",
+   "castle",
+   "windmill",
+   "tavern",
+   "shop",
+   "barracks",
+   "church",
+   "mill",
+   "fortress",
+   "cabin",
+   "tent",
+   "casa",
+   "predio",
+   "torre",
+   "castelo"
+  ],
+  "urbano": [
+   "road",
+   "street",
+   "sidewalk",
+   "traffic",
+   "streetlight",
+   "hydrant",
+   "billboard",
+   "bus_stop",
+   "crosswalk",
+   "parking",
+   "rua",
+   "calcada"
+  ],
+  "personagens": [
+   "character",
+   "knight",
+   "mage",
+   "rogue",
+   "barbarian",
+   "ranger",
+   "warrior",
+   "npc",
+   "human",
+   "elf",
+   "dwarf",
+   "orc_warrior",
+   "outfit",
+   "personagem",
+   "cavaleiro",
+   "mago"
+  ],
+  "criaturas": [
+   "dragon",
+   "monster",
+   "wyvern",
+   "creature",
+   "slime",
+   "goblin",
+   "skeleton",
+   "zombie",
+   "ghost",
+   "demon",
+   "beast",
+   "phoenix",
+   "pegasus",
+   "spider",
+   "bat",
+   "dragao",
+   "monstro",
+   "esqueleto"
+  ],
+  "objetos-interativos": [
+   "chest",
+   "barrel",
+   "crate",
+   "key",
+   "coin",
+   "lever",
+   "button",
+   "potion",
+   "torch",
+   "trap",
+   "door_lock",
+   "pickup",
+   "collectible",
+   "bomb",
+   "ball",
+   "bau",
+   "barril",
+   "caixa",
+   "moeda",
+   "alavanca",
+   "pocao",
+   "tocha"
+  ]
+ },
+ "synonyms": {
+  "carro": [
+   "car",
+   "vehicle",
+   "sedan"
+  ],
+  "car": [
+   "carro",
+   "veiculo"
+  ],
+  "veiculo": [
+   "vehicle",
+   "car"
+  ],
+  "vehicle": [
+   "veiculo"
+  ],
+  "corrida": [
+   "race",
+   "racing",
+   "kart"
+  ],
+  "racing": [
+   "corrida"
+  ],
+  "kart": [
+   "corrida"
+  ],
+  "barco": [
+   "boat",
+   "ship"
+  ],
+  "boat": [
+   "barco"
+  ],
+  "navio": [
+   "ship"
+  ],
+  "ship": [
+   "navio"
+  ],
+  "arvore": [
+   "tree",
+   "pine",
+   "palm"
+  ],
+  "tree": [
+   "arvore"
+  ],
+  "floresta": [
+   "forest",
+   "tree"
+  ],
+  "forest": [
+   "floresta"
+  ],
+  "pedra": [
+   "rock",
+   "stone"
+  ],
+  "rock": [
+   "pedra"
+  ],
+  "espada": [
+   "sword",
+   "blade"
+  ],
+  "sword": [
+   "espada"
+  ],
+  "arma": [
+   "weapon",
+   "sword",
+   "axe",
+   "bow"
+  ],
+  "weapon": [
+   "arma"
+  ],
+  "escudo": [
+   "shield"
+  ],
+  "machado": [
+   "axe"
+  ],
+  "arco": [
+   "bow"
+  ],
+  "cavaleiro": [
+   "knight"
+  ],
+  "knight": [
+   "cavaleiro"
+  ],
+  "mago": [
+   "mage",
+   "wizard"
+  ],
+  "guerreiro": [
+   "warrior",
+   "barbarian"
+  ],
+  "personagem": [
+   "character"
+  ],
+  "character": [
+   "personagem"
+  ],
+  "heroi": [
+   "character",
+   "knight",
+   "adventurer"
+  ],
+  "dragao": [
+   "dragon",
+   "wyvern"
+  ],
+  "dragon": [
+   "dragao"
+  ],
+  "monstro": [
+   "monster",
+   "creature"
+  ],
+  "monster": [
+   "monstro"
+  ],
+  "esqueleto": [
+   "skeleton"
+  ],
+  "skeleton": [
+   "esqueleto"
+  ],
+  "inimigo": [
+   "enemy",
+   "skeleton",
+   "monster",
+   "goblin"
+  ],
+  "casa": [
+   "house",
+   "building"
+  ],
+  "house": [
+   "casa"
+  ],
+  "predio": [
+   "building"
+  ],
+  "torre": [
+   "tower"
+  ],
+  "castelo": [
+   "castle"
+  ],
+  "medieval": [
+   "castle",
+   "knight",
+   "village",
+   "tavern"
+  ],
+  "cidade": [
+   "city",
+   "town",
+   "street",
+   "building"
+  ],
+  "city": [
+   "cidade"
+  ],
+  "masmorra": [
+   "dungeon"
+  ],
+  "dungeon": [
+   "masmorra"
+  ],
+  "vila": [
+   "village"
+  ],
+  "parede": [
+   "wall"
+  ],
+  "porta": [
+   "door"
+  ],
+  "janela": [
+   "window"
+  ],
+  "escada": [
+   "stairs"
+  ],
+  "chao": [
+   "floor",
+   "ground"
+  ],
+  "cadeira": [
+   "chair"
+  ],
+  "mesa": [
+   "table"
+  ],
+  "cama": [
+   "bed"
+  ],
+  "sofa": [
+   "couch"
+  ],
+  "movel": [
+   "furniture"
+  ],
+  "furniture": [
+   "mobiliario"
+  ],
+  "bau": [
+   "chest"
+  ],
+  "chest": [
+   "bau"
+  ],
+  "barril": [
+   "barrel"
+  ],
+  "caixa": [
+   "crate",
+   "box"
+  ],
+  "moeda": [
+   "coin"
+  ],
+  "tocha": [
+   "torch"
+  ],
+  "animacao": [
+   "animation",
+   "anim"
+  ],
+  "animation": [
+   "animacao"
+  ],
+  "andar": [
+   "walk"
+  ],
+  "correr": [
+   "run"
+  ],
+  "pular": [
+   "jump"
+  ],
+  "ataque": [
+   "attack"
+  ],
+  "terreno": [
+   "terrain",
+   "ground",
+   "tile",
+   "hex"
+  ],
+  "hexagono": [
+   "hex",
+   "hexagon"
+  ],
+  "plataforma": [
+   "platform",
+   "platformer"
+  ],
+  "roupa": [
+   "clothing",
+   "outfit"
+  ],
+  "cozinha": [
+   "kitchen"
+  ],
+  "acampamento": [
+   "camping",
+   "tent"
+  ],
+  "natal": [
+   "christmas",
+   "holiday"
+  ],
+  "halloween": [
+   "spooky",
+   "pumpkin"
+  ],
+  "caminhada": [
+   "walk"
+  ],
+  "caminhar": [
+   "walk"
+  ],
+  "parado": [
+   "idle"
+  ],
+  "ocioso": [
+   "idle"
+  ],
+  "morte": [
+   "death",
+   "die"
+  ],
+  "morrer": [
+   "death",
+   "die"
+  ],
+  "pulo": [
+   "jump"
+  ],
+  "salto": [
+   "jump"
+  ],
+  "soco": [
+   "punch"
+  ],
+  "chute": [
+   "kick"
+  ],
+  "bloqueio": [
+   "block"
+  ],
+  "bloquear": [
+   "block"
+  ],
+  "defesa": [
+   "block",
+   "defend"
+  ],
+  "danca": [
+   "dance"
+  ],
+  "dancar": [
+   "dance"
+  ],
+  "nadar": [
+   "swim"
+  ],
+  "voar": [
+   "fly"
+  ],
+  "sentar": [
+   "sit"
+  ],
+  "agachar": [
+   "crouch"
+  ],
+  "rolar": [
+   "roll",
+   "dodge"
+  ],
+  "esquiva": [
+   "dodge",
+   "roll"
+  ],
+  "arremessar": [
+   "throw"
+  ],
+  "lancar": [
+   "throw",
+   "cast"
+  ],
+  "atirar": [
+   "shoot"
+  ],
+  "tiro": [
+   "shoot"
+  ],
+  "golpe": [
+   "hit",
+   "slash"
+  ],
+  "cajado": [
+   "staff"
+  ],
+  "magia": [
+   "spell",
+   "cast",
+   "magic"
+  ],
+  "feitico": [
+   "spell",
+   "cast"
+  ]
+ }
+}

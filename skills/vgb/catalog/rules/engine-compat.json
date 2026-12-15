@@ -1,0 +1,31 @@
+{
+ "schema": "vgb-engine-compat/1",
+ "status_default": "por-formato-nao-testado",
+ "note": "Compatibilidade declarada pelo formato do arquivo segundo a documentação oficial de cada engine. Não prova escala, materiais, rig ou animação corretos. Testes reais ficam em catalog/compat-tests.json e sobrescrevem este status apenas para o asset e a versão testados.",
+ "engines": {
+  "unreal":   {"label": "Unreal Engine 5", "native": [".fbx", ".gltf", ".glb", ".obj"], "convert": [".dae", ".stl", ".ply"], "prefer": [".fbx", ".glb", ".gltf", ".obj"],
+               "doc": "https://dev.epicgames.com/documentation/unreal-engine/importing-gltf-files-into-unreal-engine"},
+  "unity":    {"label": "Unity 6", "native": [".fbx", ".obj", ".dae"], "package": {".gltf": "com.unity.cloud.gltfast (glTFast)", ".glb": "com.unity.cloud.gltfast (glTFast)"}, "convert": [".stl", ".ply"], "prefer": [".fbx", ".glb", ".gltf", ".obj"],
+               "doc": "https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/asset-types/models/importing/importing-model-files"},
+  "godot":    {"label": "Godot 4", "native": [".glb", ".gltf", ".fbx", ".dae", ".obj"], "convert": [".stl", ".ply"], "prefer": [".glb", ".gltf", ".fbx", ".obj", ".dae"],
+               "doc": "https://github.com/godotengine/godot-docs/blob/master/tutorials/assets_pipeline/importing_3d_scenes/available_formats.rst"},
+  "roblox":   {"label": "Roblox Studio", "native": [".fbx", ".obj", ".gltf", ".glb"], "convert": [".dae", ".stl", ".ply"], "prefer": [".fbx", ".glb", ".gltf", ".obj"],
+               "doc": "https://github.com/roblox/creator-docs/blob/main/content/en-us/studio/importer.md"},
+  "threejs":  {"label": "Three.js", "native": [".glb", ".gltf", ".fbx", ".obj", ".dae", ".stl", ".ply"], "loader": {".glb": "GLTFLoader", ".gltf": "GLTFLoader", ".fbx": "FBXLoader", ".obj": "OBJLoader+MTLLoader", ".dae": "ColladaLoader", ".stl": "STLLoader", ".ply": "PLYLoader"}, "convert": [], "prefer": [".glb", ".gltf", ".obj", ".fbx", ".dae", ".stl"],
+               "doc": "https://threejs.org/docs/#examples/en/loaders/GLTFLoader"},
+  "babylonjs":{"label": "Babylon.js", "native": [".glb", ".gltf", ".obj", ".stl"], "loader": {".glb": "@babylonjs/loaders glTF", ".gltf": "@babylonjs/loaders glTF", ".obj": "@babylonjs/loaders OBJ", ".stl": "@babylonjs/loaders STL"}, "convert": [".fbx", ".dae", ".ply"], "prefer": [".glb", ".gltf", ".obj", ".stl"],
+               "doc": "https://doc.babylonjs.com/features/featuresDeepDive/importers/loadingFileTypes"},
+  "bevy":     {"label": "Bevy", "native": [".glb", ".gltf"], "convert": [".fbx", ".obj", ".dae", ".stl", ".ply"], "prefer": [".glb", ".gltf"],
+               "doc": "https://docs.rs/bevy/latest/bevy/gltf/index.html"},
+  "defold":   {"label": "Defold", "native": [".gltf", ".glb", ".dae"], "convert": [".fbx", ".obj", ".stl", ".ply"], "prefer": [".glb", ".gltf", ".dae"],
+               "doc": "https://defold.com/manuals/importing-models/"},
+  "blender":  {"label": "Blender 4.x (ferramenta)", "native": [".glb", ".gltf", ".fbx", ".obj", ".stl", ".ply", ".dae"], "convert": [], "prefer": [".glb", ".fbx", ".obj"],
+               "doc": "https://docs.blender.org/manual/en/latest/files/import_export.html", "caveat": "Importação COLLADA foi removida no Blender 5.0; em 4.x está disponível."},
+  "phaser":   {"label": "Phaser (2D)", "native": [], "convert": [], "sprite_workflow": true, "prefer": [], "doc": "https://docs.phaser.io/"},
+  "pixijs":   {"label": "PixiJS (2D)", "native": [], "convert": [], "sprite_workflow": true, "prefer": [], "doc": "https://pixijs.com/"},
+  "love2d":   {"label": "LÖVE (2D)", "native": [], "convert": [], "sprite_workflow": true, "prefer": [], "doc": "https://love2d.org/wiki/Main_Page"},
+  "pygame":   {"label": "pygame (2D)", "native": [], "convert": [], "sprite_workflow": true, "prefer": [], "doc": "https://www.pygame.org/docs/"},
+  "ebitengine":{"label": "Ebitengine (2D)", "native": [], "convert": [], "sprite_workflow": true, "prefer": [], "doc": "https://ebitengine.org/"}
+ },
+ "sprite_workflow_note": "Engines 2D não importam malhas 3D; use 'thumbnails' (Blender) para renderizar sprites/ícones a partir dos modelos, mantendo a licença do modelo."
+}

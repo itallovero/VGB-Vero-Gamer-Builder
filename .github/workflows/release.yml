@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build the core package for, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify and test
+        run: |
+          python tools/check_repo.py
+          python skills/vgb/scripts/vgb.py verify
+          (cd skills/vgb && python scripts/selftest.py && python scripts/game-selftest.py)
+          python -m unittest discover -s tests
+      - name: Build core package
+        run: python tools/package_release.py --skill skills/vgb --core-only --out dist --version "${TAG#v}"
+      - name: Create or update the GitHub Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/vgb-core.zip --clobber
+            # keep a SHA256SUMS that already lists asset parts; otherwise publish the core checksum
+            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS.txt; then
+              gh release upload "$TAG" dist/SHA256SUMS.txt
+            fi
+          else
+            gh release create "$TAG" dist/vgb-core.zip dist/SHA256SUMS.txt --title "VGB $TAG" --generate-notes --verify-tag
+          fi

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">VGB — Vero Gamer Builder</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A7A"/><stop offset=".55" stop-color="#071440"/><stop offset="1" stop-color="#030817"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A5F3FC"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E40AF"/><stop offset="1" stop-color="#172554"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#38BDF8" stop-opacity=".45"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="56" fill="url(#glow)"/>
+  <rect x="3" y="3" width="250" height="250" rx="53" fill="none" stroke="#60A5FA" stroke-opacity=".35" stroke-width="2"/>
+  <polygon points="128,52 196,91 128,130 60,91" fill="url(#top)"/>
+  <polygon points="60,91 128,130 128,208 60,169" fill="url(#left)"/>
+  <polygon points="196,91 196,169 128,208 128,130" fill="url(#right)"/>
+  <polyline points="128,52 196,91 196,169 128,208 60,169 60,91 128,52" fill="none" stroke="#BAE6FD" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M84 118 L128 186 L172 118" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="91" r="7" fill="#FFFFFF"/>
+</svg>

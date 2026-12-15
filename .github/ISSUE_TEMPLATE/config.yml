@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a security vulnerability · Reportar vulnerabilidade
+    url: https://github.com/itallovero/VGB-Vero-Gamer-Builder/security/advisories/new
+    about: Please report security issues privately. · Reporte falhas de segurança de forma privada.
+  - name: 📖 Documentation · Documentação
+    url: https://github.com/itallovero/VGB-Vero-Gamer-Builder#readme
+    about: Install, prompts, troubleshooting. · Instalação, prompts, solução de problemas.

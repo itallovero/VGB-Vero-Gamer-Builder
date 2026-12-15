@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# VGB payloads (distributed via GitHub Releases, never in Git)
+skills/vgb/assets/
+skills/vgb/catalog/asset-index.sqlite
+skills/vgb/catalog/asset-index.json
+skills/vgb/catalog/asset-index.json.tmp
+skills/vgb/catalog/thumbnails/
+skills/vgb/catalog/logs/
+skills/vgb/licenses/license-evidence.local.json
+skills/vgb/.vgb-install.json
+skills/vgb/.vgb-release-manifest.json
+dist/
+backup/
+*.zip
+*.part
+*.vgbtmp
+
+# Secrets / local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.whl

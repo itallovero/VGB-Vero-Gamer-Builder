@@ -1,0 +1,18 @@
+name: 💬 Support / question
+description: Help installing or using VGB · Ajuda para instalar ou usar a VGB
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question · Pergunta
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: OS · Python · Claude Code · VGB version
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try? · O que você já tentou?
+      description: Commands and outputs (without secrets). · Comandos e saídas (sem segredos).

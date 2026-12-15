@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Repo checks (structure, frontmatter, links, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/check_repo.py
+      - run: python skills/vgb/scripts/vgb.py verify
+      - name: ShellCheck installers
+        run: shellcheck installers/*.sh
+
+  tests:
+    name: Tests · ${{ matrix.os }} · Python ${{ matrix.python }}
+    needs: checks
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12"]
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Skill self-tests
+        working-directory: skills/vgb
+        run: |
+          python scripts/selftest.py
+          python scripts/game-selftest.py
+      - name: Distribution end-to-end tests
+        run: python -m unittest discover -s tests -v
+
+  installers:
+    name: Installer smoke · ${{ matrix.os }}
+    needs: checks
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install.sh (project scope, core only) + status + uninstall
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/game"
+          ./installers/install.sh --scope project --project-dir "$RUNNER_TEMP/game" --core-only
+          python "$RUNNER_TEMP/game/.claude/skills/vgb/scripts/vgb.py" verify
+          VGB_COMMAND=status ./installers/install.sh --scope project --project-dir "$RUNNER_TEMP/game"
+          ./installers/update.sh --scope project --project-dir "$RUNNER_TEMP/game" --core-only
+          ./installers/uninstall.sh --scope project --project-dir "$RUNNER_TEMP/game" --purge
+          test ! -e "$RUNNER_TEMP/game/.claude/skills/vgb"
+      - name: install.ps1 on PowerShell 7 (project scope, core only) + update + uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $game = Join-Path $env:RUNNER_TEMP 'game'; New-Item -ItemType Directory -Force $game | Out-Null
+          .\installers\install.ps1 -Scope project -ProjectDir $game -CoreOnly
+          python "$game\.claude\skills\vgb\scripts\vgb.py" verify
+          .\installers\update.ps1 -Scope project -ProjectDir $game -CoreOnly
+          .\installers\install.ps1 -Command status -Scope project -ProjectDir $game
+          .\installers\uninstall.ps1 -Scope project -ProjectDir $game -Purge
+          if (Test-Path "$game\.claude\skills\vgb") { throw 'uninstall failed' }
+      - name: install.ps1 on Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $game = Join-Path $env:RUNNER_TEMP 'game51'; New-Item -ItemType Directory -Force $game | Out-Null
+          .\installers\install.ps1 -Scope project -ProjectDir $game -CoreOnly
+          python "$game\.claude\skills\vgb\scripts\vgb.py" verify

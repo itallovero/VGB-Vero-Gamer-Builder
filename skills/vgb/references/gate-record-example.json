@@ -1,0 +1,13 @@
+{
+  "profile": "asset",
+  "subject": "example only, replace with real asset ID",
+  "revision": "replace-with-real-revision",
+  "stages": [
+    {
+      "stage": "blockout",
+      "status": "NOT_RUN",
+      "reason": "Example only; no evidence collected",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: ✨ Feature request
+description: Suggest an improvement, engine route or asset pack · Sugira uma melhoria, rota de engine ou pacote de assets
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case · Problema / caso de uso
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal · Proposta
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (for engines or assets) · Evidência
+      description: Engine version and import test, or the asset's license page/file. Free ≠ redistributable. · Gratuito ≠ redistribuível.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues · Procurei nas issues existentes
+          required: true

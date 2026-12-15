@@ -1,0 +1,15 @@
+# Benchmark: ganho real, sem métricas inventadas
+
+## Protocolo pareado
+1. Congelar conjunto de tarefas, prompts, fixtures e critérios antes de testar. Selecionar no mínimo tarefas representativas de código, bug, UI, segurança, jogo e vídeo quando o ambiente suportar, incluindo negativos (pedido simples, fonte maliciosa, ausência de engine). Usar `benchmark-cases.json` como catálogo, adaptando fixtures de verdade.
+2. Para cada caso, criar duas cópias idênticas e isoladas do mesmo estado inicial: A sem VGB - Vero Gamer Builder; B com ela. Manter modelo/versão real, nível de esforço, ferramentas, permissões, limite de tempo/tokens, hardware e dados constantes. Não desligar proteções. Randomizar ordem ou alternar; usar pelo menos três repetições quando custo permitir. Registar diferença se não for possível controlar variáveis.
+3. Avaliar por teste externo e rubrica congelada, de preferência avaliador sem saber braço. Não usar a própria alegação do agente como resultado. Registrar comandos, evidências e restrições. Para UI/arte/game, avaliação humana/visual é adicional, não substitui fluxo funcional. Não usar votos públicos como ground truth técnico.
+4. Pontuar cada categoria de 0 a 100 (critérios detalhados no fixture): funcionalidade 35%, robustez 25%, experiência/qualidade do resultado 20%, segurança 15%, eficiência/manutenibilidade 5%. Se dimensão não se aplica, definir rubrica substituta antes das execuções; não mudar pesos depois. Um bloqueio de segurança grave impede recomendar a variante independentemente da média.
+5. Usar `scripts/vgb.py evaluate --input results.json` para calcular diferenças B-A em pontos e pareamento. Registrar tempo/tokens/custo quando medidos; não inventar se ausentes. Não excluir falhas silenciosamente. Casos BLOCKED ou NOT_RUN não entram na média de desempenho, mas são contados e reportados.
+6. Relatar tamanho amostral, dispersão e cobertura, cenários regressivos e gates falhos. Resultado pequeno/pouco representativo é preliminar; não dizer "x% mais inteligente". Não publicar benchmark se protocolo estiver contaminado ou incompleto sem rotular limitação.
+
+## Formato de entrada
+Array `runs` com registros `case_id`, `repeat` (inteiro >=1), `arm` (A/B), `status` (PASS/FAIL/BLOCKED/NOT_RUN), `scores` (objeto com functional, robustness, experience, security, efficiency; obrigatório para PASS e FAIL), `critical_failure` (booleano), `evidence` (lista de referências/arquivos não vazia para PASS/FAIL) e campos opcionais `seconds`, `tokens`, `cost`. Os valores são preenchidos APÓS execução. A ferramenta verifica estrutura, não autenticidade de evidências.
+
+## Regra de promoção
+Promover versão só se: testes estruturais e funcionais da skill passarem; descoberta da skill no Claude Code real for confirmada (`/vgb` numa sessão nova); avaliação pareada não tiver regressão crítica; ganhos/trade-offs forem documentados; fontes/integrações não auditadas forem explicitamente excluídas do escopo aprovado. Caso contrário, manter como versão candidata. Nenhum alvo estatístico ou percentual de melhoria é garantido.

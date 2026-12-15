@@ -1,0 +1,6 @@
+# Keep byte-identical line endings on every OS: the skill is verified by SHA-256 (MANIFEST.sha256.json).
+* text=auto eol=lf
+*.svg text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

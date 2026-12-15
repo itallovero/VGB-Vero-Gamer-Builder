@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  VGB — Vero Gamer Builder · update (Windows). Mesmas opções de install.ps1.
+  VGB - Vero Gamer Builder - update (Windows). Mesmas opcoes de install.ps1.
 .EXAMPLE
   irm https://raw.githubusercontent.com/itallovero/VGB-Vero-Gamer-Builder/main/installers/update.ps1 | iex
 #>

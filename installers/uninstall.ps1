@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  VGB — Vero Gamer Builder · uninstall (Windows). Mesmas opções de install.ps1; -Purge apaga sem backup.
+  VGB - Vero Gamer Builder - uninstall (Windows). Mesmas opcoes de install.ps1; -Purge apaga sem backup.
 .EXAMPLE
   irm https://raw.githubusercontent.com/itallovero/VGB-Vero-Gamer-Builder/main/installers/uninstall.ps1 | iex
 #>

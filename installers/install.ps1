@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  VGB — Vero Gamer Builder · installer bootstrap (Windows PowerShell 5.1+ / PowerShell 7+)
+  VGB - Vero Gamer Builder - installer bootstrap (Windows PowerShell 5.1+ / PowerShell 7+)
 .EXAMPLE
   irm https://raw.githubusercontent.com/itallovero/VGB-Vero-Gamer-Builder/main/installers/install.ps1 | iex
 .EXAMPLE
   .\installers\install.ps1 -Scope project -ProjectDir C:\Jogos\MeuJogo
 .NOTES
-  Não exige administrador. Opções também aceitas por variáveis de ambiente (úteis com irm | iex):
+  Nao exige administrador. Opcoes tambem aceitas por variaveis de ambiente (uteis com irm | iex):
   VGB_COMMAND, VGB_SCOPE, VGB_PROJECT_DIR, VGB_TAG, VGB_OFFLINE, VGB_CORE_ONLY=1, VGB_REPO, VGB_REF.
 #>
 param(
@@ -25,12 +25,12 @@ param(
   [string]$Ref = $(if ($env:VGB_REF) { $env:VGB_REF } else { 'main' })
 )
 $ErrorActionPreference = 'Stop'
-Remove-Item Env:VGB_COMMAND -ErrorAction SilentlyContinue  # não deixa o comando "grudar" na sessão
+Remove-Item Env:VGB_COMMAND -ErrorAction SilentlyContinue  # nao deixa o comando "grudar" na sessao
 function Exit-Vgb([int]$Code) {
-  # Com "irm ... | iex" não há arquivo de script: 'exit' fecharia a janela do usuário.
+  # Com "irm ... | iex" nao ha arquivo de script: 'exit' fecharia a janela do usuario.
   if ($PSCommandPath) { exit $Code }
   $global:LASTEXITCODE = $Code
-  if ($Code -ne 0) { throw "VGB: o instalador terminou com código $Code." }
+  if ($Code -ne 0) { throw "VGB: o instalador terminou com codigo $Code." }
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
@@ -48,7 +48,7 @@ function Find-Python {
 
 $py = Find-Python
 if (-not $py) {
-  Write-Host '[VGB] Python 3.10+ é necessário. Instale com:  winget install Python.Python.3.12  (ou https://www.python.org/downloads/)' -ForegroundColor Yellow
+  Write-Host '[VGB] Python 3.10+ e necessario. Instale com:  winget install Python.Python.3.12  (ou https://www.python.org/downloads/)' -ForegroundColor Yellow
   Exit-Vgb 1; return
 }
 $pyExe = $py[0]; $pyPre = @(); if ($py.Count -gt 1) { $pyPre = $py[1..($py.Count - 1)] }

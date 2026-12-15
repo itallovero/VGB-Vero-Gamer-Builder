@@ -226,7 +226,7 @@ O motor extrai informações dos próprios arquivos: glTF/GLB (incluindo autor e
 | Fora da edição pública | 69 arquivos sob a licença restritiva Quaternius QAL 1.0 |
 | Fontes | KayKit, Kenney, Quaternius (pacotes CC0), Poly Pizza, Mint, OpenSource3DAssets, Grab3D |
 
-A biblioteca é publicada como arquivos `vgb-assets-part-NNN.zip` (até 1 GiB cada) em [Releases](https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases) e instalada pelo `library-sync.py`. Veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+A biblioteca fica na [Release **Vero-Assets-3D**](https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases/tag/Vero-Assets-3D): um zip por fonte, 7 arquivos, cerca de 2,4 GiB para baixar e 3,2 GiB instalados. O `library-sync.py` baixa, confere o SHA-256, organiza no layout da biblioteca e indexa. Numa instalação real a partir do GitHub, o catálogo registrou 20.282 arquivos: 13.375 modelos, 1.322 texturas, 220 modelos com rig e 77 arquivos com animações, com 0 corrompidos e 0 licenças desconhecidas. Veja [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ---
 

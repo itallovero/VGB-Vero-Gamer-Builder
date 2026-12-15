@@ -226,7 +226,7 @@ What gets extracted from the files themselves: glTF/GLB (including `asset.extras
 | Kept out of the public edition | 69 files under the restrictive Quaternius QAL 1.0 |
 | Sources | KayKit, Kenney, Quaternius (CC0 packs), Poly Pizza, Mint, OpenSource3DAssets, Grab3D |
 
-The library is published as `vgb-assets-part-NNN.zip` files (≤ 1 GiB each) in [Releases](https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases) and installed by `library-sync.py`. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The library is published in the [**Vero-Assets-3D** Release](https://github.com/itallovero/VGB-Vero-Gamer-Builder/releases/tag/Vero-Assets-3D): one zip per source, 7 files, about 2.4 GiB to download and 3.2 GiB installed. `library-sync.py` downloads it, checks SHA-256, maps it into the library layout and indexes it. A real install from GitHub catalogued 20,282 files: 13,375 models, 1,322 textures, 220 rigged models and 77 files with animations, with 0 corrupted files and 0 unknown licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ---
 

@@ -306,6 +306,7 @@ The `irm … | iex` command doesn't need any execution-policy changes. To run th
 - In the Claude apps (claude.ai), the skill runs without the native library.
 - `convert` and `thumbnails` need Blender, assimp or FBX2glTF installed locally. VGB never installs them for you.
 - The library is about 3 GB. Use `--core-only` if you only want the workflows.
+- macOS: `install.sh` is the same POSIX script tested on Linux, but it has not been run on a Mac yet. CI covers Linux and Windows.
 
 ---
 

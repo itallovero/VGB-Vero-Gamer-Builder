@@ -316,6 +316,7 @@ O comando `irm … | iex` não exige mudar a política de execução. Para rodar
 - Nos apps do Claude (claude.ai), a skill funciona sem a biblioteca nativa.
 - `convert` e `thumbnails` precisam de Blender, assimp ou FBX2glTF instalados localmente. A VGB nunca instala essas ferramentas por conta própria.
 - A biblioteca tem cerca de 3 GB. Use `--core-only` se quiser só os fluxos.
+- macOS: o `install.sh` é o mesmo script POSIX testado no Linux, mas ainda não rodou num Mac. O CI cobre Linux e Windows.
 
 ---
 

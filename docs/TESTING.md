@@ -4,7 +4,7 @@ Results are listed as **PASS**, **FAIL**, **NOT_RUN** — nothing here is simula
 Two sources: (A) the public-repository session (Linux container, Python 3.13, PowerShell 7.4.6) and
 (B) the local Windows build that produced the skill and the library (summarised from
 [`skills/vgb/references/validation-report.md`](../skills/vgb/references/validation-report.md)).
-CI re-runs (A) on Windows, macOS and Linux on every push: see the **CI** badge in the README.
+CI re-runs (A) on Windows and Linux on every push: see the **CI** badge in the README.
 
 ## A · Public distribution (this repository)
 
@@ -27,8 +27,14 @@ CI re-runs (A) on Windows, macOS and Linux on every push: see the **CI** badge i
 | `install.ps1` / `update.ps1` / `uninstall.ps1` on PowerShell 7 (Linux): install, update, status, purge | PASS | |
 | **Live install from GitHub, clean HOME:** `curl -fsSL …/install.sh \| bash` (global scope) | PASS | skill downloaded from `main`, manifest PASS, library reports `NO_RELEASE` cleanly |
 | **Live `irm … \| iex` install + `update.ps1 \| iex`** (PowerShell 7) | PASS | session not closed, backup created, no `VGB_COMMAND` left behind |
-| Download of asset packs from a published Release | NOT_RUN | asset packs are being uploaded manually by the maintainer; `library-sync.py` reports `NO_RELEASE` / `NO_ASSET_PACKS` cleanly until then |
-| Windows PowerShell 5.1, macOS | NOT_RUN here | covered by CI jobs |
+| **Full live install with the library**: `curl …/install.sh \| bash` in a clean HOME, Release `Vero-Assets-3D` (7 zips, 2.4 GiB) | PASS | every pack verified against GitHub's SHA-256 digest; source-organised zips remapped via `packs.json`; 20,282 files and 3.2 GiB in 14 categories; catalog SYNCED |
+| Catalog after install | PASS | 13,375 models · 1,322 textures · 3,176 MTL · 2,291 glTF buffers · 220 rigged models · 77 files with animations · 3,317 duplicate copies; formats FBX 5,236, OBJ 3,176, glTF 2,315, GLB 1,777, DAE 759, STL 112 |
+| Licenses recognised | PASS | CC0-1.0 20,202 · CC-BY-3.0 11 · Quaternius QAL (restricted) 69 · unknown 0 |
+| `validate --full` (SHA-256 recomputed for 20,282 files) | PASS | 0 missing, 0 corrupted, 0 hash mismatches, 0 missing required dependencies |
+| Search / select / import on the real library | PASS | `search "cavaleiro" --rigged` → KayKit Knight (CC0, 5,800 tris, rigged); `select --need "carro de corrida" --engine threejs` → Kenney `race.glb`; `import` → model + texture + pack license + `VGB-CREDITS.md` in an empty project |
+| Incremental `update.sh` from GitHub | PASS | all 7 packs skipped (same SHA-256), library kept, previous core backed up (22 s) |
+| Windows PowerShell 5.1 + Windows tests | PASS (CI `windows-latest`) | installer smoke on PowerShell 7 and 5.1; full test suite |
+| macOS | NOT_RUN | CI macOS jobs never got a runner (queued, then cancelled); `install.sh` is POSIX bash + Python and passes on Linux |
 | `/vgb` discovery inside Claude Code | NOT_RUN here | PASS in the local build (B) |
 
 ### Bugs found and fixed while testing

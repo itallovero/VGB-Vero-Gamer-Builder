@@ -44,6 +44,17 @@ UA = "vgb-library-sync/1.0"
 CHUNK = 1024 * 1024
 
 
+def _utf8_io() -> None:
+    """Windows consoles/pipes default to cp1252: force UTF-8 for our output and child processes."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def log(msg: str) -> None:
     print(f"[VGB] {msg}", file=sys.stderr, flush=True)
 
@@ -239,7 +250,7 @@ def extract_pack(zip_path: Path, library: Path) -> dict:
 def reindex() -> dict:
     engine = ROOT / "scripts" / "asset-engine.py"
     log("Reindexando o catálogo (asset-engine.py index)...")
-    r = subprocess.run([sys.executable, str(engine), "index"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(engine), "index"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise SystemExit(f"Falha ao indexar: {r.stderr.strip()[-800:]}")
     try:
@@ -265,7 +276,7 @@ def cmd_status(_args) -> dict:
     files, size = count_library()
     state = load_state().get("library", {})
     return dict(skill_root=str(ROOT), library=str(LIBRARY), library_files=files, library_bytes=size,
-                catalog=(ROOT / "catalog" / "asset-index.sqlite").exists(), source=state.get("source"),
+                catalog=(ROOT / "catalog" / "asset-index.sqlite").exists(), installed_from=state.get("source"),
                 packs_installed=sorted(state.get("packs", {})), synced_at=state.get("synced_at"))
 
 
@@ -318,6 +329,7 @@ def cmd_sync(args) -> dict:
 
 
 def main(argv=None) -> int:
+    _utf8_io()
     ap = argparse.ArgumentParser(prog="library-sync", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status", help="mostra o estado da biblioteca local")

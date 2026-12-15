@@ -42,7 +42,7 @@
   "scripts/asset-library.py": "2815e3732c33ede65d2058fcc322fd9a03cd68eebd4023b5b7f79348f6a70b67",
   "scripts/game-selftest.py": "bae407ea11c81a27e57a9f434b7ec9858c9e64c4b9b1acd36130d34770b174f2",
   "scripts/game-tools.py": "a131c477b378975d4477076c266d24896ea93a9c516894bede10aece7e9475f5",
-  "scripts/library-sync.py": "3f2b5d1a7280cceee8102ee500f7cbd30c5d7c65dec029d33aeb79d75a195684",
+  "scripts/library-sync.py": "2fa16bf91acbe2dbca7c95aa8c082070903af5ef7e27a7a17380085b2ab8d98e",
   "scripts/selftest.py": "4d025ed1d05dac4fe262634275f1020b28e506ba603dcc5f27d3e48d5e603bd6",
   "scripts/vgb.py": "baf5338dc5468f18bd1e6c3a2b2ca0545b4a75be3dcd4efa0034818e1261718f",
   "scripts/vgb_blender.py": "0401b5550c97a7d5a7a47f9dacb1d0bfcd886f2d7bc2a3c0d618b40b45f3507f",

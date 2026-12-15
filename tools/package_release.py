@@ -126,6 +126,11 @@ def build_parts(files, out: Path, part_size: int, prefix: str) -> list[dict]:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skill", type=Path, default=default_skill())
     ap.add_argument("--out", type=Path, default=Path("dist"))

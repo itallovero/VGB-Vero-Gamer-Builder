@@ -25,12 +25,17 @@ CI re-runs (A) on Windows, macOS and Linux on every push: see the **CI** badge i
 | Asset Engine on a real OBJ pack: index → PT search "carro de corrida" → info (bbox, triangles) → import with deps | PASS | manual run |
 | `install.sh` / `update.sh` / `uninstall.sh` syntax + ShellCheck | PASS | |
 | `install.ps1` / `update.ps1` / `uninstall.ps1` on PowerShell 7 (Linux): install, update, status, purge | PASS | |
-| `irm … \| iex` mode | see CI / post-publish check | needs the files on GitHub first |
+| **Live install from GitHub, clean HOME:** `curl -fsSL …/install.sh \| bash` (global scope) | PASS | skill downloaded from `main`, manifest PASS, library reports `NO_RELEASE` cleanly |
+| **Live `irm … \| iex` install + `update.ps1 \| iex`** (PowerShell 7) | PASS | session not closed, backup created, no `VGB_COMMAND` left behind |
 | Download of asset packs from a published Release | NOT_RUN | asset packs are being uploaded manually by the maintainer; `library-sync.py` reports `NO_RELEASE` / `NO_ASSET_PACKS` cleanly until then |
 | Windows PowerShell 5.1, macOS | NOT_RUN here | covered by CI jobs |
 | `/vgb` discovery inside Claude Code | NOT_RUN here | PASS in the local build (B) |
 
 ### Bugs found and fixed while testing
+- Windows checkouts converted LF→CRLF and broke the SHA-256 manifest (found by CI on `windows-latest`) → `.gitattributes` forces LF; files that came with CRLF were normalised.
+- `library-sync.py sync` ended with `TypeError` (duplicate `source` key in its JSON result) after extracting — found by CI; renamed to `installed_from`, and the test now asserts `Biblioteca: SYNCED`.
+- Windows pipes default to cp1252, so printing `✔`/`—` crashed → installer, library-sync and packager force UTF-8 output and child processes.
+- PowerShell installers had non-ASCII characters that Windows PowerShell 5.1 can mis-read without a BOM → ASCII-only.
 - `asset-engine.py import` crashed with `FileNotFoundError` when a pack's license notice wasn't present locally → now skipped.
 - `restore` picked the wrong backup (directory mtime doesn't change when moved) → backups are ordered by a nanosecond timestamp in the name.
 

@@ -31,7 +31,7 @@ def png_bytes():
 
 
 def run(*cmd, env=None, check=True):
-    r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if check and r.returncode != 0:
         raise AssertionError(f"{cmd} failed ({r.returncode}):\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
     return r
@@ -51,7 +51,7 @@ class DistributionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="vgb-dist-"))
         cls.env = {**os.environ, "CLAUDE_CONFIG_DIR": str(cls.tmp / "claude-home"), "VGB_CACHE_DIR": str(cls.tmp / "cache"),
-                   "PYTHONDONTWRITEBYTECODE": "1"}
+                   "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         cls.env.pop("VGB_SKILL_ROOT", None)
         # 1. fixture skill with a small library
         cls.src = cls.tmp / "src" / "vgb"
@@ -106,6 +106,8 @@ class DistributionTests(unittest.TestCase):
     def test_2_offline_install_update_and_use(self):
         out = self.install("--offline", self.dist)
         self.assertIn("VGB — Vero Gamer Builder pronta", out.stdout)
+        self.assertNotIn("sincronização da biblioteca falhou", out.stdout)
+        self.assertIn("Biblioteca: SYNCED", out.stdout)
         self.assertTrue((self.dest / "SKILL.md").is_file())
         self.assertTrue((self.dest / "assets" / "biblioteca-3d" / CC0_PACK / "Textures" / "block_color.png").is_file())
         self.assertFalse((self.dest / "assets" / "biblioteca-3d" / QAL_PACK).exists())

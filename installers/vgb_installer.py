@@ -38,6 +38,17 @@ PRESERVE = ["assets/biblioteca-3d", "catalog/asset-index.sqlite", "catalog/asset
             "catalog/thumbnails", "catalog/logs", ".vgb-install.json"]
 
 
+def _utf8_io() -> None:
+    """Windows consoles/pipes default to cp1252: force UTF-8 for our output and child processes."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def log(msg: str) -> None:
     print(f"[VGB] {msg}", flush=True)
 
@@ -182,7 +193,7 @@ def acquire_core(args, work: Path) -> tuple[Path, str]:
 
 
 def verify_core(skill: Path) -> None:
-    r = subprocess.run([sys.executable, str(skill / "scripts" / "vgb.py"), "verify"], capture_output=True, text=True,
+    r = subprocess.run([sys.executable, str(skill / "scripts" / "vgb.py"), "verify"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode != 0 or '"PASS"' not in r.stdout:
         raise SystemExit(f"Verificação de integridade do núcleo falhou:\n{(r.stdout + r.stderr).strip()[-1200:]}")
@@ -241,7 +252,7 @@ def run_library_sync(dest: Path, args) -> dict | None:
     if args.no_reindex:
         cmd.append("--no-reindex")
     log("Sincronizando a biblioteca 3D (library-sync.py)...")
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     if r.returncode != 0:
         log("A sincronização da biblioteca falhou; a skill foi instalada e você pode repetir depois com:")
         log(f'  python "{dest / "scripts" / "library-sync.py"}" sync')
@@ -326,9 +337,9 @@ def cmd_status(args) -> int:
     dest = destination(args)
     info = dict(destination=str(dest), installed=dest.exists())
     if dest.exists():
-        r = subprocess.run([sys.executable, str(dest / "scripts" / "vgb.py"), "verify"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(dest / "scripts" / "vgb.py"), "verify"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         info["core_integrity"] = "PASS" if '"PASS"' in r.stdout else "FAIL"
-        r = subprocess.run([sys.executable, str(dest / "scripts" / "library-sync.py"), "status"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(dest / "scripts" / "library-sync.py"), "status"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             info["library"] = json.loads(r.stdout)
         except ValueError:
@@ -346,6 +357,7 @@ def cmd_status(args) -> int:
 def main(argv=None) -> int:
     if sys.version_info < (3, 10):
         raise SystemExit("VGB requer Python 3.10 ou superior.")
+    _utf8_io()
     ap = argparse.ArgumentParser(prog="vgb-installer", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", nargs="?", default="install", choices=["install", "update", "uninstall", "restore", "status"])
     ap.add_argument("--scope", choices=["global", "project"], default=os.environ.get("VGB_SCOPE", "global"))
